@@ -12,17 +12,6 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
   exit;
 }
 
-
-
-// Hapus data
-if (isset($_GET['delete'])) {
-  $id = $_GET['delete'];
-  $query = "DELETE FROM songs WHERE id_song = $id";
-  mysqli_query($koneksi, $query);
-  header("Location: tabel.php");
-  exit();
-}
-
 // Pencarian
 $search = isset($_GET['search']) ? mysqli_real_escape_string($koneksi, $_GET['search']) : "";
 if ($search) {
@@ -84,11 +73,20 @@ if ($search) {
       background: #fff;
       border-radius: 10px;
       overflow: hidden;
+      border-color: #111;
+
     }
-    th, td {
+    th{
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      vertical-align: middle;
+    } 
+    td {
       padding: 10px;
       border: 1px solid #ddd;
       text-align: center;
+      vertical-align: middle;
     }
     th { background: #333; color: #fff; }
     a.btn {
@@ -99,7 +97,7 @@ if ($search) {
       font-size: 14px;
     }
 
-    /* Tombol Tambah Lagu */
+       /* Tombol Tambah Lagu */
     .add-container {
       /* text-align: center; */
       margin-top: 20px;
@@ -116,7 +114,6 @@ if ($search) {
     .add:hover {
       background: #0056b3;
     }
-
 
     /* ===== HEADER / NAVBAR ===== */
     .navbar {
@@ -186,7 +183,7 @@ if ($search) {
 <body>
   <h2 style="text-align:center;">📋 Kelola Data Lagu</h2>
 
-  <!-- 🔍 Search Bar -->
+  <!-- Search Bar -->
   <div class="search-bar">
     <form method="GET">
       <input type="text" name="search" placeholder="Cari judul atau penyanyi..." value="<?= htmlspecialchars($search); ?>">
@@ -194,20 +191,23 @@ if ($search) {
     </form>
   </div>
 
-  <div class="add-container">
+  <div class="add-container" style="color: #007bff;">
   <a href="../view/create.php" class="btn add">+ Tambah Lagu</a>
   </div>
 
-  <table>
+  <table class="table-bordered">
     <thead>
-      <tr>
+      <tr style="text-align: center;">
         <th>No</th>
         <th>Cover</th>
         <th>Judul</th>
         <th>Penyanyi</th>
+        <th>Album</th>
         <th>Tahun</th>
-        <th>Tanggal</th>
+        <!-- <th>Tanggal Rilis</th> -->
         <th>Kategori</th>
+        <th>Spotify</th>
+        <th>Lirik</th>
         <th>Aksi</th>
       </tr>
     </thead>
@@ -221,9 +221,17 @@ if ($search) {
         <td><img src="..\assets\<?= $row['cover']; ?>" width="60"></td>
         <td><?= htmlspecialchars($row['judul']); ?></td>
         <td><?= htmlspecialchars($row['penyanyi']); ?></td>
+        <td><?= htmlspecialchars($row['album']); ?></td>
         <td><?= $row['tahun']; ?></td>
-        <td><?= $row['tanggal_rilis']; ?></td>
-        <td><?= $row['kategori']; ?></td>
+        <td><?= htmlspecialchars($row['kategori']); ?></td>
+        <td>
+        <?php if(!empty($row['spotify_link'])): ?>
+            <a href="<?= htmlspecialchars($row['spotify_link']); ?>" target="_blank">Link</a>
+        <?php else: ?>
+            -
+        <?php endif; ?>
+        </td>
+        <td><?= htmlspecialchars($row['lirik']); ?></td>
         <td>
   <!-- Tombol Edit -->
   <a href="update.php?id=<?= $row['id_song']; ?>" class="btn edit">

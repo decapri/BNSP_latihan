@@ -35,6 +35,7 @@ $role = isset($_SESSION['role']) ? $_SESSION['role'] : null;
       font-weight: 600;
       font-size: 1.3rem;
       color: #6a5acd !important;
+      
     }
 
     .nav-link {
@@ -43,11 +44,11 @@ $role = isset($_SESSION['role']) ? $_SESSION['role'] : null;
       transition: 0.3s;
     }
 
-    .nav-link:hover,
+    /* .nav-link:hover,
     .nav-link.active {
       color: #6a5acd !important;
       box-shadow: 0 0 10px rgba(139, 92, 246, 0.6);
-    }
+    } */
 
     /* ===== CAROUSEL ===== */
     .carousel-item img {

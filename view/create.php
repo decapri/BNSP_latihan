@@ -11,29 +11,39 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $judul = $_POST['judul'];
     $penyanyi = $_POST['penyanyi'];
+    $album = $_POST['album'];
     $tahun = $_POST['tahun'];
     $tanggal_rilis = $_POST['tanggal_rilis'];
     $kategori = $_POST['kategori'];
+    $spotify_link = $_POST['spotify_link'];
+    $lirik = $_POST['lirik'];
 
     // Upload cover jika ada
     if (!empty($_FILES['cover']['name'])) {
         $cover = $_FILES['cover']['name'];
         $tmp = $_FILES['cover']['tmp_name'];
-        $folder = "uploads/";
+        $folder = "../assets/";
         move_uploaded_file($tmp, $folder . $cover);
     } else {
         $cover = null; // atau bisa set default cover jika mau
     }
-
-    $query = "INSERT INTO songs (judul, penyanyi, tahun, tanggal_rilis, kategori, cover) 
-              VALUES ('$judul', '$penyanyi', '$tahun', '$tanggal_rilis', '$kategori', '$cover')";
+$query = "INSERT INTO songs 
+    (judul, penyanyi, album, tahun, tanggal_rilis, kategori, spotify_link, cover, lirik) 
+    VALUES 
+    ('$judul', '$penyanyi', '$album', '$tahun', '$tanggal_rilis', '$kategori', '$spotify_link', '$cover', '$lirik')";
+    
     if (mysqli_query($koneksi, $query)) {
         header("Location: tabel.php");
         exit();
     } else {
         $error = "Gagal menambahkan lagu!";
     }
+            $stmt = $koneksi->prepare("INSERT INTO songs (judul, penyanyi, album, tahun, tanggal_rilis, kategori, spotify_link, cover) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+      $stmt->bind_param("sssissss", $judul, $penyanyi, $album, $tahun, $tanggal_rilis, $kategori, $spotify_link, $lirik, $cover);
+      $stmt->execute();
+
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -42,101 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tambah Lagu</title>
-  <link rel="stylesheet" href="global.css">
-</head>
-<body>
-  <div class="container">
-    <h2>Tambah Lagu Baru</h2>
-
-    <?php if(isset($error)) echo "<p style='color:red;'>$error</p>"; ?>
-
-    <form method="POST" enctype="multipart/form-data">
-      <label>Judul Lagu:</label>
-      <input type="text" name="judul" required>
-
-      <label>Penyanyi:</label>
-      <input type="text" name="penyanyi" required>
-
-      <label>Tahun Rilis:</label>
-      <input type="number" name="tahun" required>
-
-      <label>Tanggal Upload:</label>
-      <input type="date" name="tanggal_rilis" required>
-
-      <label>Kategori:</label>
-      <select name="kategori" required>
-        <option value="" disabled selected>Pilih Kategori</option>
-        <option value="Pop">Pop</option>
-        <option value="Rock">Rock</option>
-        <option value="Jazz">Jazz</option>
-        <option value="Dangdut">Dangdut</option>
-        <option value="Lainnya">Lainnya</option>
-      </select>
-
-      <label>Cover (opsional):</label>
-      <input type="file" name="cover" accept="image/*">
-
-      <br><br>
-      <button type="submit">Tambah Lagu</button>
-    </form>
-  </div>
-</body>
-</html>
-
-
-<!-- 
-GPTTTTTTTT
-
-<?php
-session_start();
-include("../config/koneksi.php");
-
-// Cek role admin
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    header("Location: login.php?pesan=belum_login");
-    exit;
-}
-
-// Proses POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Escape input
-    $judul = mysqli_real_escape_string($koneksi, $_POST['judul']);
-    $penyanyi = mysqli_real_escape_string($koneksi, $_POST['penyanyi']);
-    $tahun = (int)$_POST['tahun'];
-    $tanggal_rilis = $_POST['tanggal_rilis'];
-    $kategori = mysqli_real_escape_string($koneksi, $_POST['kategori']);
-
-    // Upload cover
-    $cover = null;
-    if (!empty($_FILES['cover']['name'])) {
-        $cover = time() . "_" . basename($_FILES['cover']['name']);
-        $tmp = $_FILES['cover']['tmp_name'];
-        $folder = "../assets/uploads/";
-        if (!is_dir($folder)) mkdir($folder, 0755, true);
-        if (!move_uploaded_file($tmp, $folder . $cover)) {
-            $cover = null;
-        }
-    }
-
-    // Insert ke DB
-    $query = "INSERT INTO songs (judul, penyanyi, tahun, tanggal_rilis, kategori, cover) 
-              VALUES ('$judul', '$penyanyi', '$tahun', '$tanggal_rilis', '$kategori', '$cover')";
-    if (mysqli_query($koneksi, $query)) {
-        header("Location: tabel.php");
-        exit();
-    } else {
-        $error = "Gagal menambahkan lagu: " . mysqli_error($koneksi);
-    }
-}
-?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tambah Lagu</title>
-<style>
+  <style>
   body {
     font-family: 'Poppins', sans-serif;
     background: #f7f7f7;
@@ -189,42 +105,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     color: #555;
   }
 
-  form input[type="text"],
-  form input[type="number"],
-  form input[type="date"],
-  form input[type="file"],
-  form select {
-    width: 100%;
-    padding: 10px 12px;
-    margin-bottom: 15px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    box-sizing: border-box;
-    transition: 0.3s;
-  }
+  .form-submit {
+    display: flex;               /* Mengaktifkan Flexbox */
+    justify-content: end;     /* Tengah horizontal */         /* Jarak bawah */
+}
 
-  form input:focus,
-  form select:focus {
-    border-color: #007bff;
-    outline: none;
-    box-shadow: 0 0 5px #007bff;
-  }
+.form-submit .btn {
+    width: 25%;                /* Lebar tombol bisa diubah */
+}
 
-  button.submit-btn {
-    width: 100%;
-    padding: 12px;
-    background: #007bff;
-    color: white;
-    font-size: 16px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: 0.3s;
-  }
-
-  button.submit-btn:hover {
-    background: #0056b3;
-  }
 
   p.error {
     color: red;
@@ -244,65 +133,97 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
 </style>
 </head>
-<body>
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  </head>
+  <body>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 <div class="container">
-   Tombol Kembali 
   <a href="tabel.php" class="back-btn" title="Kembali">&times;</a>
+</head>
+<body>
+  <form action="" method="POST" enctype="multipart/form-data">
+    <?php if(isset($error)): ?>
+      <p class="error"><?= $error ?></p>
+    <?php endif; ?>
 
-  <h2>Tambah Lagu Baru</h2>
+    <div class="mb-3 row" style="margin-top: 50px;">
+        <label for="judul" class="col-sm-2 col-form-label">Judul Lagu</label>
+        <div class="col-sm-10">
+            <input type="text" class="form-control" id="judul" name="judul" value="<?= isset($judul) ? htmlspecialchars($judul) : '' ?>" required>
+        </div>
+    </div>
 
-  <?php if(isset($error)) echo "<p class='error'>$error</p>"; ?>
+    <div class="mb-3 row">
+        <label for="penyanyi" class="col-sm-2 col-form-label">Penyanyi</label>
+        <div class="col-sm-10">
+            <input type="text" class="form-control" id="penyanyi" name="penyanyi" value="<?= isset($penyanyi) ? htmlspecialchars($penyanyi) : '' ?>" required>
+        </div>
+    </div>
 
-  <form method="POST" enctype="multipart/form-data">
-    <label>Judul Lagu:</label>
-    <input type="text" name="judul" required>
+    <!-- Album opsional -->
+    <div class="mb-3 row">
+        <label for="album" class="col-sm-2 col-form-label">Album (optional)</label>
+        <div class="col-sm-10">
+            <input type="text" class="form-control" id="album" name="album" value="<?= isset($album) ? htmlspecialchars($album) : '' ?>">
+        </div>
+    </div>
 
-    <label>Penyanyi:</label>
-    <input type="text" name="penyanyi" required>
+    <div class="mb-3 row">
+        <label for="tahun" class="col-sm-2 col-form-label">Tahun Rilis</label>
+        <div class="col-sm-10">
+            <input type="number" class="form-control" id="tahun" name="tahun" value="<?= isset($tahun) ? htmlspecialchars($tahun) : '' ?>" required>
+        </div>
+    </div>
 
-    <label>Tahun Rilis:</label>
-    <input type="number" name="tahun" required>
+    <div class="mb-3 row">
+        <label for="tanggal_rilis" class="col-sm-2 col-form-label">Tanggal Rilis</label>
+        <div class="col-sm-10">
+            <input type="date" class="form-control" id="tanggal_rilis" name="tanggal_rilis" value="<?= isset($tanggal_rilis) ? htmlspecialchars($tanggal_rilis) : '' ?>" required>
+        </div>
+    </div>
 
-    <label>Tanggal Upload:</label>
-    <input type="date" name="tanggal_rilis" required>
+    <div class="mb-3 row">
+        <label for="kategori" class="col-sm-2 col-form-label">Genre</label>
+        <div class="col-sm-10">
+            <select class="form-control" name="kategori" id="kategori" required>
+                <option value="">- Pilih Kategori -</option>
+                <?php 
+                $genres = ['KPOP','POP','R&B','EDM','HipHop'];
+                foreach($genres as $g){
+                    $sel = (isset($kategori) && $kategori == $g) ? 'selected' : '';
+                    echo "<option value='$g' $sel>$g</option>";
+                }
+                ?>
+            </select>
+        </div>
+    </div>
 
-    <label>Kategori:</label>
-    <select name="kategori" required>
-      <option value="" disabled selected>Pilih Kategori</option>
-      <option value="Pop">Pop</option>
-      <option value="Rock">Rock</option>
-      <option value="Jazz">Jazz</option>
-      <option value="Dangdut">Dangdut</option>
-      <option value="Lainnya">Lainnya</option>
-    </select>
+    <div class="mb-3 row">
+        <label for="spotify_link" class="col-sm-2 col-form-label">Link Spotify (optional)</label>
+        <div class="col-sm-10">
+            <input type="url" class="form-control" id="spotify_link" name="spotify_link" value="<?= isset($spotify_link) ? htmlspecialchars($spotify_link) : '' ?>">
+        </div>
+    </div>
 
-    <label>Cover (opsional):</label>
-    <input type="file" name="cover" accept="image/*" id="coverInput">
-    <img id="coverPreview" class="cover-preview" src="#" alt="Preview Cover">
+    <div class="mb-3 row">
+        <label for="lirik" class="col-sm-2 col-form-label">Kutipan Lirik (optional)</label>
+        <div class="col-sm-10">
+            <input type="text" class="form-control" id="lirik" name="lirik" value="<?= isset($lirik) ? htmlspecialchars($lirik) : '' ?>">
+        </div>
+    </div>
 
-    <button type="submit" class="submit-btn">Tambah Lagu</button>
-  </form>
+    <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label">Cover</label>
+        <div class="col-sm-10">
+            <input type="file" name="cover" accept="image/*">
+        </div>
+    </div>
+
+    <div class="form-submit">
+    <input type="submit" name="simpan" value="Simpan Data" class="btn btn-primary">
 </div>
-
-<script>
-  // Preview cover sebelum upload
-  const coverInput = document.getElementById('coverInput');
-  const coverPreview = document.getElementById('coverPreview');
-
-  coverInput.addEventListener('change', function() {
-    const file = this.files[0];
-    if(file) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        coverPreview.src = e.target.result;
-        coverPreview.style.display = 'block';
-      }
-      reader.readAsDataURL(file);
-    } else {
-      coverPreview.src = '#';
-      coverPreview.style.display = 'none';
-    }
-  });
-</script>
+</form>
 </body>
-</html> -->
+</html>
+
+

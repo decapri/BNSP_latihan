@@ -50,28 +50,103 @@ $result = mysqli_query($koneksi, $sql);
       cursor: pointer;
       margin-left: 5px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-      padding: 20px;
+    /* Container Grid */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Responsive */
+    gap: 20px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* Kartu Lagu */
+.card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+/* Gambar Cover */
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+/* Info Lagu */
+.card .info {
+    padding: 15px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.card h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    color: #333;
+}
+
+.card p {
+    margin: 4px 0;
+    font-size: 14px;
+    color: #555;
+}
+
+/* Kutipan Lirik */
+.card .quote {
+    font-style: italic;
+    color: #6a5acd;
+    margin-top: 10px;
+}
+
+/* Bagian Bawah (Spotify Link) */
+.card .bottom {
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.card .spotify {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: black;
+    font-weight: 500;
+    padding: 6px 12px;
+    padding-left: 65%;
+    padding-right: 10px;
+    border-radius: 6px;
+    transition: 0.3s;
+}
+
+.card .spotify img {
+    width: 18px;
+    height: 18px;
+    margin-left: 6px;
+}
+
+
+/* Responsive text */
+@media (max-width: 500px) {
+    .card h3 {
+        font-size: 16px;
     }
-    .card {
-      background: #222;
-      border-radius: 10px;
-      overflow: hidden;
-      text-align: center;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-      transition: transform 0.2s;
+    .card p {
+        font-size: 13px;
     }
-    .card:hover { transform: scale(1.03); }
-    .card img {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-    }
-    .card h3 { margin: 10px 0 5px; }
-    .card p { margin: 3px 0; font-size: 14px; }
+}
+
 
 
  /* ===== HEADER / NAVBAR ===== */
@@ -90,6 +165,7 @@ $result = mysqli_query($koneksi, $sql);
       font-weight: 600;
       font-size: 1.3rem;
       color: #6a5acd !important;
+      
     }
 
     .nav-link {
@@ -98,11 +174,11 @@ $result = mysqli_query($koneksi, $sql);
       transition: 0.3s;
     }
 
-    .nav-link:hover,
+    /* .nav-link:hover,
     .nav-link.active {
       color: #6a5acd !important;
       box-shadow: 0 0 10px rgba(139, 92, 246, 0.6);
-    }
+    } */
 
     /* ===== FOOTER ===== */
     footer {
@@ -130,15 +206,6 @@ $result = mysqli_query($koneksi, $sql);
       opacity: 0.9;
     }
 
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 768px) {
-      .carousel-item img {
-        height: 55vh;
-      }
-      .carousel-caption h1 {
-        font-size: 1.8rem;
-      }
-    }
 </style>
   
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
@@ -205,14 +272,26 @@ $result = mysqli_query($koneksi, $sql);
         <div class="card">
           <img src="..\assets\<?php echo $row['cover']; ?>" alt="Cover Lagu">
           <div class="info">
-            <h3><?php echo htmlspecialchars($row['judul']); ?></h3>
-            <p><b>Penyanyi:</b> <?php echo htmlspecialchars($row['penyanyi']); ?></p>
-            <p><b>Tahun:</b> <?php echo $row['tahun']; ?></p>
-            <p><b>Kategori:</b> <?php echo $row['kategori']; ?></p>
+            <h3 style="text-align: center; font-weight: 700; font-family: Poppins; font-size: 30px;"><?php echo htmlspecialchars($row['judul']); ?></h3>
+              <div class="info">
+              <p><strong>Album:</strong> <?= htmlspecialchars($row['album']) ?></p>
+              <p><strong>Penyanyi:</strong> <?= htmlspecialchars($row['penyanyi']) ?></p>
+              <p><strong>Tahun Rilis:</strong> <?= htmlspecialchars($row['tahun']) ?></p>
+              <p><strong>Genre:</strong> <?= htmlspecialchars($row['kategori']) ?></p>
+            </div>
+            <?php if (!empty($row['lirik'])): ?>
+              <p class="quote">“<?= htmlspecialchars($row['lirik']) ?>”</p>
+            <?php endif; ?>
+            <div class="bottom">
+              <a href="<?= htmlspecialchars($row['spotify_link']) ?>" target="_blank" class="spotify">
+                Spotify <img src="../assets/spotify.png" alt="spotify">
+              </a>
+            </div>
           </div>
         </div>
       <?php endwhile; ?>
-    <?php else: ?>
+    </div>
+  <?php else: ?>
       <p style="text-align:center;">Tidak ada hasil untuk "<b><?= htmlspecialchars($search); ?></b>"</p>
     <?php endif; ?>
   </div>

@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
         } else {
-            header("Location: ../view/index.php?pesan=gagal");
+            header("Location: ../view/login.php?pesan=gagal");
             exit;
         }
     } else {
